@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { useToast } from 'primevue/usetoast'
+import { useNotificacoes } from '@/stores/notificacoes'
 import { criarLote } from '@/services/admin'
 import { consultarEvento } from '@/services/eventos'
 import { tratarErro } from '@/services/api'
@@ -16,7 +16,7 @@ import {
 const props = defineProps<{ eventoId: string }>()
 const eventoId = computed(() => Number(props.eventoId))
 
-const toast = useToast()
+const toast = useNotificacoes()
 
 const evento = ref<EventoDetalhe | null>(null)
 const carregando = ref(true)

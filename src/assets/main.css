@@ -15,6 +15,13 @@
   padding-inline: var(--sp-4);
 }
 
+/* Larguras específicas: as demais telas continuam no contêiner de 1080px. */
+.pagina-ampla {
+  width: calc(100% - 2 * var(--sp-4));
+  max-width: var(--largura-pagina, 1320px);
+  margin-inline: auto;
+}
+
 .pilha > * + * {
   margin-top: var(--sp-4);
 }
@@ -188,4 +195,109 @@
   color: var(--cor-aviso);
   background-color: var(--cor-aviso-fundo);
   border-color: var(--cor-aviso);
+}
+
+/* Refinamentos públicos: a base neutra e o painel administrativo são preservados. */
+.publico .btn {
+  min-height: 44px;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+}
+
+.publico .btn--primario {
+  background-color: var(--cor-destaque);
+}
+
+.publico .btn--primario:not(:disabled):hover {
+  background-color: var(--cor-destaque-hover);
+}
+
+.publico :focus-visible {
+  outline-color: var(--cor-destaque);
+}
+
+.publico .campo input:not([type='radio']):not([type='checkbox']):focus,
+.publico .campo select:focus,
+.publico .campo textarea:focus {
+  outline-color: var(--cor-destaque);
+  border-color: var(--cor-destaque);
+  box-shadow: var(--sombra-foco);
+}
+
+/* Linguagem comum de checkout, pagamento e pedidos, sem alterar seus estados. */
+.jornada {
+  width: 100%;
+  max-width: 880px;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+
+.jornada h1 {
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  letter-spacing: -0.035em;
+}
+
+.jornada h2 {
+  font-size: var(--fs-lg);
+  letter-spacing: -0.02em;
+}
+
+.jornada > * + * {
+  margin-top: var(--sp-5);
+}
+
+.jornada .voltar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--cor-destaque);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.jornada .voltar:hover {
+  text-decoration: underline;
+}
+
+.jornada .resumo {
+  padding: var(--sp-5);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-lg);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra-1);
+}
+
+.jornada .alerta {
+  padding: var(--sp-4) var(--sp-5);
+  border-radius: var(--raio-md);
+  line-height: 1.65;
+}
+
+.jornada .alerta strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.jornada .selo {
+  white-space: normal;
+  max-width: 100%;
+}
+
+.publico .campo input:not([type='radio']):not([type='checkbox']),
+.publico .campo select {
+  min-height: 44px;
+}
+
+@media (max-width: 520px) {
+  .jornada .resumo,
+  .jornada .alerta {
+    padding: var(--sp-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .publico .btn {
+    transition: none;
+  }
 }

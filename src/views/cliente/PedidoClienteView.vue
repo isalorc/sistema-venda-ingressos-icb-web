@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import QrCodeIngresso from '@/components/QrCodeIngresso.vue'
+import DataEvento from '@/components/DataEvento.vue'
 import { consultarPedido } from '@/services/clientes'
 import { tratarErro } from '@/services/api'
 import type { PedidoClienteDetalhe } from '@/types/api'
-import { formatarDataHora, formatarDinheiro, formatarPeriodo } from '@/utils/formato'
+import { formatarDataHora, formatarDinheiro } from '@/utils/formato'
 import { apresentarStatus, rotuloQuantidade, statusEfetivo } from '@/utils/pedido'
 
 const props = defineProps<{ pedidoId: string }>()
@@ -18,6 +19,7 @@ const atualizando = ref(false)
 const erro = ref('')
 const naoEncontrado = ref(false)
 const agora = ref(Date.now())
+const ingressosAbertos = ref<Record<number, boolean>>({})
 
 let relogio: ReturnType<typeof setInterval> | undefined
 let consulta: ReturnType<typeof setInterval> | undefined
@@ -47,6 +49,9 @@ const rotuloMetodo = computed(() => {
       return '—'
   }
 })
+
+const quantidadeFormatada = computed(() => rotuloQuantidade(pedido.value?.quantidadeIngressos ?? 0))
+const totalFormatado = computed(() => formatarDinheiro(pedido.value?.valorTotal ?? 0))
 
 async function carregar(silencioso = false) {
   if (silencioso) atualizando.value = true
@@ -88,7 +93,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section class="pilha">
+  <section class="jornada pilha">
     <RouterLink :to="{ name: 'meus-pedidos' }" class="voltar">← Meus pedidos</RouterLink>
 
     <p v-if="carregando" class="texto-muted">Carregando…</p>
@@ -105,12 +110,29 @@ onUnmounted(() => {
         <div class="pilha cabecalho__texto">
           <span class="texto-muted rotulo">Pedido #{{ pedido.id }}</span>
           <h1>{{ pedido.evento?.nome ?? 'Evento indisponível' }}</h1>
-          <span v-if="pedido.evento" class="texto-muted">
-            {{ formatarPeriodo(pedido.evento.dataHora, pedido.evento.dataFim) }}
-          </span>
+          <DataEvento
+            v-if="pedido.evento"
+            :inicio="pedido.evento.dataHora"
+            :fim="pedido.evento.dataFim"
+          />
         </div>
         <span class="selo" :class="`selo--${status.tom}`">{{ status.rotulo }}</span>
       </header>
+
+      <dl class="resumo-compacto" aria-label="Resumo do pedido">
+        <div>
+          <dt>Quantidade</dt>
+          <dd>{{ quantidadeFormatada }}</dd>
+        </div>
+        <div>
+          <dt>Pagamento</dt>
+          <dd>{{ rotuloMetodo }}</dd>
+        </div>
+        <div class="resumo-compacto__total">
+          <dt>Total</dt>
+          <dd>{{ totalFormatado }}</dd>
+        </div>
+      </dl>
 
       <p v-if="erro" class="alerta alerta--erro" role="alert">{{ erro }}</p>
 
@@ -159,13 +181,29 @@ onUnmounted(() => {
       <section v-if="pedido.ingressos.length && situacao !== 'EXPIRADO'" class="pilha">
         <h2>Ingressos</h2>
         <ul class="ingressos" role="list">
-          <li v-for="(ingresso, i) in pedido.ingressos" :key="ingresso.id" class="ingresso">
+          <li
+            v-for="(ingresso, i) in pedido.ingressos"
+            :key="ingresso.id"
+            class="ingresso"
+            :class="{ 'ingresso--recolhido': i > 0 && ingresso.codigoQr && !ingressosAbertos[ingresso.id] }"
+          >
             <div class="ingresso__dados">
               <span class="texto-muted rotulo">Ingresso {{ i + 1 }}</span>
               <strong>{{ ingresso.nomeParticipante ?? 'Participante' }}</strong>
               <span v-if="pedido.evento" class="texto-muted">{{ pedido.evento.nomeLote }}</span>
             </div>
-            <div class="ingresso__codigo">
+            <button
+              v-if="i > 0 && ingresso.codigoQr"
+              type="button"
+              class="btn btn--secundario ingresso__alternar"
+              :aria-expanded="!!ingressosAbertos[ingresso.id]"
+              :aria-controls="`codigo-ingresso-${ingresso.id}`"
+              :aria-label="`${ingressosAbertos[ingresso.id] ? 'Ocultar ingresso' : 'Mostrar ingresso'} ${i + 1}`"
+              @click="ingressosAbertos[ingresso.id] = !ingressosAbertos[ingresso.id]"
+            >
+              {{ ingressosAbertos[ingresso.id] ? 'Ocultar ingresso' : 'Mostrar ingresso' }}
+            </button>
+            <div :id="`codigo-ingresso-${ingresso.id}`" class="ingresso__codigo">
               <template v-if="ingresso.codigoQr">
                 <QrCodeIngresso
                   :codigo="ingresso.codigoQr"
@@ -188,7 +226,7 @@ onUnmounted(() => {
         <dl class="resumo">
           <div>
             <dt>Quantidade</dt>
-            <dd>{{ rotuloQuantidade(pedido.quantidadeIngressos) }}</dd>
+            <dd>{{ quantidadeFormatada }}</dd>
           </div>
           <div v-if="pedido.evento">
             <dt>Lote</dt>
@@ -204,7 +242,7 @@ onUnmounted(() => {
           </div>
           <div class="resumo__total">
             <dt>Total</dt>
-            <dd>{{ formatarDinheiro(pedido.valorTotal) }}</dd>
+            <dd>{{ totalFormatado }}</dd>
           </div>
         </dl>
       </section>
@@ -214,18 +252,7 @@ onUnmounted(() => {
 
 <style scoped>
 h1 {
-  font-size: var(--fs-xl);
   overflow-wrap: anywhere;
-}
-
-h2 {
-  font-size: var(--fs-lg);
-}
-
-.voltar {
-  font-size: var(--fs-sm);
-  color: var(--cor-muted);
-  text-decoration: none;
 }
 
 .cabecalho {
@@ -239,6 +266,10 @@ h2 {
   margin-top: var(--sp-1);
 }
 
+.cabecalho__texto {
+  min-width: 0;
+}
+
 .rotulo {
   font-size: var(--fs-xs);
   text-transform: uppercase;
@@ -247,6 +278,33 @@ h2 {
 
 .nota {
   font-size: var(--fs-xs);
+}
+
+.resumo-compacto {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-2) var(--sp-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  background-color: var(--cor-superficie);
+}
+
+.resumo-compacto dt {
+  color: var(--cor-muted);
+  font-size: var(--fs-xs);
+}
+
+.resumo-compacto dd {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.resumo-compacto__total {
+  text-align: right;
+  color: var(--cor-destaque);
+  font-variant-numeric: tabular-nums;
 }
 
 .ingressos {
@@ -260,25 +318,30 @@ h2 {
 
 .ingresso {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  grid-template-columns: minmax(0, min(32%, 15rem)) minmax(0, 1fr);
   gap: var(--sp-4);
-  padding: var(--sp-4);
+  padding: var(--sp-5);
   background-color: var(--cor-superficie);
   border: 1px solid var(--cor-borda);
-  border-left: 4px solid var(--cor-tinta);
-  border-radius: var(--raio-sm);
+  border-left: 4px solid var(--cor-destaque);
+  border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-1);
 }
 
 .ingresso__dados,
 .ingresso__codigo {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-1);
+  gap: var(--sp-2);
   min-width: 0;
 }
 
 .ingresso__codigo {
   align-items: flex-start;
+}
+
+.ingresso__alternar {
+  display: none;
 }
 
 .ingresso__codigo code {
@@ -293,10 +356,6 @@ h2 {
   display: flex;
   flex-direction: column;
   margin: 0;
-  padding: var(--sp-4);
-  background-color: var(--cor-superficie);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-sm);
 }
 
 .resumo > div {
@@ -317,9 +376,13 @@ h2 {
 .resumo dd {
   margin: 0;
   text-align: right;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 .resumo__total dd {
+  color: var(--cor-destaque);
+  font-size: var(--fs-xl);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -331,6 +394,32 @@ h2 {
 
   .ingresso {
     grid-template-columns: 1fr;
+    padding: var(--sp-4);
+  }
+
+  .ingresso__alternar {
+    display: inline-flex;
+    justify-self: start;
+    min-height: 44px;
+  }
+
+  .ingresso--recolhido .ingresso__codigo {
+    display: none;
+  }
+
+  .ingresso__alternar:focus-visible {
+    outline: 2px solid var(--cor-destaque);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 380px) {
+  .resumo > div {
+    flex-direction: column;
+    gap: var(--sp-1);
+  }
+  .resumo dd {
+    text-align: left;
   }
 }
 </style>

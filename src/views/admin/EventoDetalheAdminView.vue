@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { formatarDisponibilidade } from '@/utils/disponibilidade'
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useToast } from 'primevue/usetoast'
+import { useNotificacoes } from '@/stores/notificacoes'
 import { cancelarEvento, excluirEvento, excluirLote } from '@/services/admin'
 import { consultarEvento } from '@/services/eventos'
 import { tratarErro } from '@/services/api'
@@ -12,7 +13,7 @@ const props = defineProps<{ eventoId: string }>()
 const eventoId = computed(() => Number(props.eventoId))
 
 const router = useRouter()
-const toast = useToast()
+const toast = useNotificacoes()
 
 const evento = ref<EventoDetalhe | null>(null)
 const carregando = ref(true)
@@ -115,12 +116,7 @@ onMounted(carregar)
 
     <template v-else-if="evento">
       <header class="pilha">
-        <img
-          v-if="evento.imagemUrl"
-          :src="evento.imagemUrl"
-          alt=""
-          class="banner"
-        />
+        <img v-if="evento.imagemUrl" :src="evento.imagemUrl" alt="" class="banner" />
         <div class="titulo">
           <h1>{{ evento.nome }}</h1>
           <span v-if="evento.cancelado" class="etiqueta etiqueta--erro">cancelado</span>
@@ -167,16 +163,18 @@ onMounted(carregar)
         </button>
       </div>
 
-      <div
-        v-if="confirmando?.tipo === 'cancelar-evento'"
-        class="confirmacao alerta alerta--aviso"
-      >
+      <div v-if="confirmando?.tipo === 'cancelar-evento'" class="confirmacao alerta alerta--aviso">
         <span>
-          Cancelar o evento? Ele sai da vitrine e não aceita compras novas. Pedidos e
-          ingressos já feitos permanecem.
+          Cancelar o evento? Ele sai da vitrine e não aceita compras novas. Pedidos e ingressos já
+          feitos permanecem.
         </span>
         <div class="confirmacao__acoes">
-          <button type="button" class="btn btn--secundario" :disabled="processando" @click="confirmando = null">
+          <button
+            type="button"
+            class="btn btn--secundario"
+            :disabled="processando"
+            @click="confirmando = null"
+          >
             Voltar
           </button>
           <button type="button" class="btn btn--perigo" :disabled="processando" @click="confirmar">
@@ -185,16 +183,18 @@ onMounted(carregar)
         </div>
       </div>
 
-      <div
-        v-if="confirmando?.tipo === 'excluir-evento'"
-        class="confirmacao alerta alerta--erro"
-      >
+      <div v-if="confirmando?.tipo === 'excluir-evento'" class="confirmacao alerta alerta--erro">
         <span>
-          Excluir o evento apaga lotes e ingressos definitivamente. Só é possível se
-          nenhum ingresso foi vendido ou reservado.
+          Excluir o evento apaga lotes e ingressos definitivamente. Só é possível se nenhum ingresso
+          foi vendido ou reservado.
         </span>
         <div class="confirmacao__acoes">
-          <button type="button" class="btn btn--secundario" :disabled="processando" @click="confirmando = null">
+          <button
+            type="button"
+            class="btn btn--secundario"
+            :disabled="processando"
+            @click="confirmando = null"
+          >
             Voltar
           </button>
           <button type="button" class="btn btn--perigo" :disabled="processando" @click="confirmar">
@@ -206,7 +206,7 @@ onMounted(carregar)
       <div class="pilha">
         <div class="cabecalho-secao">
           <h2>Lotes</h2>
-          <span class="texto-muted">{{ ingressosDisponiveis }} ingresso(s) disponível(is)</span>
+          <span class="texto-muted">{{ formatarDisponibilidade(ingressosDisponiveis) }}</span>
         </div>
 
         <table v-if="evento.lotes.length" class="tabela">
@@ -249,8 +249,8 @@ onMounted(carregar)
                 <td colspan="5">
                   <div class="confirmacao alerta alerta--erro">
                     <span>
-                      Excluir "{{ lote.nome }}" e seus ingressos? Só é possível se nenhum
-                      ingresso do lote foi vendido ou reservado.
+                      Excluir "{{ lote.nome }}" e seus ingressos? Só é possível se nenhum ingresso
+                      do lote foi vendido ou reservado.
                     </span>
                     <div class="confirmacao__acoes">
                       <button
