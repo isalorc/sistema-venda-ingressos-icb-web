@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
-import Toast from 'primevue/toast'
+import PainelNotificacoes from '@/components/PainelNotificacoes.vue'
 </script>
 
 <template>
   <RouterView />
-  <Toast position="top-right" />
+  <PainelNotificacoes />
 </template>

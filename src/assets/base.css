@@ -1,7 +1,6 @@
 /**
- * Design tokens — paleta MONOCROMÁTICA (preto / branco / cinza).
- * Sem cor de destaque: hierarquia por peso, tamanho e contraste.
- * Verde/vermelho aparecem SÓ como feedback de estado (sucesso/erro).
+ * Design tokens — base neutra com azul-escuro em destaques selecionados.
+ * Cores de feedback preservam o significado de sucesso, erro e aviso.
  * Ver docs/guiaFrontend.md §2 "Identidade visual".
  */
 
@@ -17,7 +16,13 @@
   --cor-fundo: #fafafa; /* fundo da página */
   --cor-fundo-alt: #f0f0f0; /* zebra de tabela, hover de linha */
 
-  /* Feedback de estado (únicas cores do sistema) */
+  --cor-destaque: #183b56;
+  --cor-destaque-hover: #102c42;
+  --cor-destaque-fundo: #edf3f8;
+  --cor-destaque-borda: #718ba1;
+  --sombra-foco: 0 0 0 3px #183b5626;
+
+  /* Feedback de estado */
   --cor-sucesso: #1a7f37;
   --cor-sucesso-fundo: #eaf6ec;
   --cor-erro: #c62828;

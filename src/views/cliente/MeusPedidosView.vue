@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import DataEvento from '@/components/DataEvento.vue'
 import { listarPedidos } from '@/services/clientes'
 import { tratarErro } from '@/services/api'
 import type { PedidoCliente } from '@/types/api'
-import { formatarDataHora, formatarDinheiro, formatarPeriodo } from '@/utils/formato'
+import { formatarDataHora, formatarDinheiro } from '@/utils/formato'
 import { apresentarStatus, rotuloQuantidade, statusEfetivo } from '@/utils/pedido'
 
 /** Com pedido pendente na lista, consulta de novo para refletir pagamento ou expiração. */
@@ -56,7 +57,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section class="pilha">
+  <section class="jornada pilha">
     <h1>Meus pedidos</h1>
 
     <p v-if="carregando" class="texto-muted">Carregando…</p>
@@ -79,13 +80,17 @@ onUnmounted(() => {
             <strong class="pedido__evento">{{
               pedido.evento?.nome ?? `Pedido #${pedido.id}`
             }}</strong>
-            <span v-if="pedido.evento" class="texto-muted">
-              {{ formatarPeriodo(pedido.evento.dataHora, pedido.evento.dataFim) }}
-            </span>
+            <DataEvento
+              v-if="pedido.evento"
+              :inicio="pedido.evento.dataHora"
+              :fim="pedido.evento.dataFim"
+            />
             <span class="texto-muted pedido__meta">
               {{ rotuloQuantidade(pedido.quantidadeIngressos) }}
               <template v-if="pedido.evento"> · {{ pedido.evento.nomeLote }}</template>
-              · pedido em {{ formatarDataHora(pedido.dataPedido) }}
+            </span>
+            <span class="texto-muted pedido__data">
+              Pedido em {{ formatarDataHora(pedido.dataPedido) }}
             </span>
           </div>
           <div class="pedido__lateral">
@@ -93,6 +98,9 @@ onUnmounted(() => {
               {{ status(pedido).rotulo }}
             </span>
             <span class="pedido__valor">{{ formatarDinheiro(pedido.valorTotal) }}</span>
+            <span class="pedido__acao">
+              Ver detalhes <i class="pi pi-arrow-right" aria-hidden="true"></i>
+            </span>
           </div>
         </RouterLink>
       </li>
@@ -101,18 +109,22 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-h1 {
-  font-size: var(--fs-xl);
-}
-
 .vazio .btn {
   text-decoration: none;
+}
+
+.vazio {
+  padding: var(--sp-7) var(--sp-5);
+  text-align: center;
+  background: var(--cor-superficie);
+  border: 1px dashed var(--cor-borda-forte);
+  border-radius: var(--raio-lg);
 }
 
 .lista {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-3);
+  gap: var(--sp-4);
   padding: 0;
   margin: 0;
   list-style: none;
@@ -122,17 +134,25 @@ h1 {
   display: flex;
   justify-content: space-between;
   gap: var(--sp-4);
-  padding: var(--sp-4);
+  padding: var(--sp-5);
   background-color: var(--cor-superficie);
   border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-sm);
+  border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-1);
   color: inherit;
   text-decoration: none;
   transition: border-color 0.12s ease;
 }
 
-.pedido:hover {
-  border-color: var(--cor-borda-forte);
+.pedido:hover,
+.pedido:focus-visible {
+  border-color: var(--cor-destaque-borda);
+  box-shadow: var(--sombra-2);
+}
+
+.pedido:focus-visible {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 2px;
 }
 
 .pedido__principal {
@@ -143,11 +163,16 @@ h1 {
 }
 
 .pedido__evento {
+  font-size: var(--fs-lg);
   overflow-wrap: anywhere;
 }
 
 .pedido__meta {
   font-size: var(--fs-sm);
+}
+
+.pedido__data {
+  font-size: var(--fs-xs);
 }
 
 .pedido__lateral {
@@ -156,22 +181,41 @@ h1 {
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--sp-2);
-  flex-shrink: 0;
+  max-width: 100%;
 }
 
 .pedido__valor {
+  color: var(--cor-destaque);
+  font-size: var(--fs-lg);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+.pedido__acao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  color: var(--cor-destaque);
+  font-size: var(--fs-sm);
+  font-weight: 600;
 }
 
 @media (max-width: 520px) {
   .pedido {
     flex-direction: column;
+    padding: var(--sp-4);
   }
 
   .pedido__lateral {
     flex-direction: row;
     align-items: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pedido {
+    transition: none;
   }
 }
 </style>
