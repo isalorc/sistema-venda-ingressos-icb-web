@@ -57,6 +57,8 @@ onMounted(() => {
 
 <style scoped>
 .publico {
+  /* Cabeçalho, rodapé e .pagina-ampla compartilham a mesma largura. */
+  --largura-pagina: 1320px;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -69,7 +71,7 @@ onMounted(() => {
   gap: var(--sp-3);
   min-height: var(--altura-cabecalho);
   flex-wrap: wrap;
-  padding: var(--sp-3) max(var(--sp-4), calc((100% - var(--largura-conteudo)) / 2 + var(--sp-4)));
+  padding: var(--sp-3) max(var(--sp-4), calc((100% - var(--largura-pagina)) / 2));
   background-color: var(--cor-superficie);
   border-bottom: 1px solid var(--cor-borda);
   box-shadow: var(--sombra-1);
@@ -178,6 +180,9 @@ onMounted(() => {
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--sp-4);
+  width: calc(100% - 2 * var(--sp-4));
+  max-width: var(--largura-pagina);
+  padding-inline: 0;
   padding-block: var(--sp-5);
   border-top: 1px solid var(--cor-borda);
   font-size: var(--fs-sm);

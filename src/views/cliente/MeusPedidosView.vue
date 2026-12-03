@@ -126,7 +126,7 @@ onUnmounted(() => {
   flex-direction: column;
   gap: var(--sp-4);
   padding: 0;
-  margin: 0;
+  margin-bottom: 0;
   list-style: none;
 }
 
