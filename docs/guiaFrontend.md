@@ -275,10 +275,9 @@ requisição; as rotas públicas vão sem token. O backend separa os papéis por
 O que **ainda não existe** e precisa ser considerado no design das telas
 (detalhe em [`guiaApiFrontend.md` §9](guiaApiFrontend.md)):
 
-1. **Gateway de pagamento é fake.** `urlPagamento`
-   (`https://pagamento.fake/checkout/...`) e `qrCodePix` (`00020126FAKE-PIX-...`)
-   são sintéticos — não abrem checkout real nem geram PIX pagável. **A forma da
-   resposta não deve mudar** quando o Mercado Pago (sandbox) entrar.
+1. **Gateway de pagamento:** Mercado Pago em modo de teste, ou fake sem token. Com o
+   Mercado Pago, cartão e PIX são pagos na `urlPagamento` (outra aba) e a tela de
+   pagamento consulta o pedido a cada 5 s até virar `PAGO`.
 2. **Sem retomar o pagamento.** O detalhe do pedido não traz de novo o link/QR de
    pagamento. Se o cliente sair da tela de pagamento antes de pagar, não tem como
    voltar a ela; resta esperar a reserva expirar e comprar de novo.

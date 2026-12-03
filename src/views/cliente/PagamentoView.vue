@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useNotificacoes } from '@/stores/notificacoes'
 import { useCompraStore } from '@/stores/compra'
+import { consultarPedido } from '@/services/clientes'
 import { formatarDinheiro } from '@/utils/formato'
 
 const router = useRouter()
@@ -10,10 +11,14 @@ const toast = useNotificacoes()
 const compraStore = useCompraStore()
 
 const RESERVA_MS = 15 * 60 * 1000
+/** O pagamento acontece em outra aba: esta consulta o pedido até ele ser confirmado. */
+const INTERVALO_CONSULTA_MS = 5_000
 
 const contexto = compraStore.atual
 const agora = ref(Date.now())
 let cronometro: ReturnType<typeof setInterval> | undefined
+let consulta: ReturnType<typeof setInterval> | undefined
+const paginaAberta = ref(false)
 
 const restanteMs = computed(() =>
   contexto ? Math.max(0, contexto.criadaEm + RESERVA_MS - agora.value) : 0,
@@ -41,6 +46,17 @@ async function copiarPix() {
   }
 }
 
+async function verificarPagamento() {
+  if (!contexto) return
+  try {
+    const pedido = await consultarPedido(contexto.compra.pedidoId)
+    // Pode ter saído da tela enquanto a consulta respondia.
+    if (consulta && pedido.status === 'PAGO') concluir()
+  } catch {
+    // Falha passageira: a próxima consulta tenta de novo.
+  }
+}
+
 function concluir() {
   if (!contexto) return
   const pedidoId = String(contexto.compra.pedidoId)
@@ -57,10 +73,13 @@ onMounted(() => {
   cronometro = setInterval(() => {
     agora.value = Date.now()
   }, 1000)
+  consulta = setInterval(verificarPagamento, INTERVALO_CONSULTA_MS)
 })
 
 onUnmounted(() => {
   if (cronometro) clearInterval(cronometro)
+  clearInterval(consulta)
+  consulta = undefined
 })
 </script>
 
@@ -91,7 +110,7 @@ onUnmounted(() => {
     </p>
 
     <template v-if="!expirado">
-      <div v-if="contexto.metodoPagamento === 'PIX'" class="pagamento__instrucoes pilha">
+      <div v-if="contexto.compra.qrCodePix" class="pagamento__instrucoes pilha">
         <h2>PIX copia e cola</h2>
         <p class="texto-muted">
           Abra o app do seu banco, escolha pagar com PIX e cole o código abaixo.
@@ -105,8 +124,13 @@ onUnmounted(() => {
       </div>
 
       <div v-else class="pagamento__instrucoes pilha">
-        <h2>Pagamento com cartão</h2>
-        <p class="texto-muted">Você será levado para a página segura de pagamento.</p>
+        <h2>
+          {{ contexto.metodoPagamento === 'PIX' ? 'Pagamento com PIX' : 'Pagamento com cartão' }}
+        </h2>
+        <p class="texto-muted">
+          A página segura de pagamento abre em outra aba. Deixe esta aberta: ela avança sozinha
+          quando o pagamento for confirmado.
+        </p>
         <div>
           <a
             v-if="contexto.compra.urlPagamento"
@@ -114,23 +138,20 @@ onUnmounted(() => {
             target="_blank"
             rel="noopener"
             class="btn btn--primario"
+            @click="paginaAberta = true"
           >
             Ir para o pagamento
           </a>
         </div>
+        <p v-if="paginaAberta" class="texto-muted" role="status">
+          Aguardando a confirmação do pagamento…
+        </p>
       </div>
 
-      <p class="texto-muted nota">
-        Ambiente de testes: o pagamento ainda não é processado de verdade.
-      </p>
+      <p class="texto-muted nota">Ambiente de testes: nenhuma cobrança real é feita.</p>
 
       <div>
-        <button
-          type="button"
-          class="btn"
-          :class="contexto.metodoPagamento === 'PIX' ? 'btn--secundario' : 'btn--primario'"
-          @click="concluir"
-        >
+        <button type="button" class="btn btn--secundario" @click="concluir">
           Acompanhar pedido
         </button>
       </div>
