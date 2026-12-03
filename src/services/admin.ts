@@ -83,6 +83,14 @@ export async function atualizarLote(
   return data
 }
 
+/** Encerra as vendas do lote agora; o próximo da fila assume. */
+export async function encerrarLote(eventoId: number, loteId: number): Promise<EventoDetalhe> {
+  const { data } = await api.post<EventoDetalhe>(
+    `/api/admin/eventos/${eventoId}/lotes/${loteId}/encerramento`,
+  )
+  return data
+}
+
 /** Apaga o lote e seus ingressos. 409 se houver ingresso reservado ou vendido. */
 export async function excluirLote(eventoId: number, loteId: number): Promise<void> {
   await api.delete(`/api/admin/eventos/${eventoId}/lotes/${loteId}`)

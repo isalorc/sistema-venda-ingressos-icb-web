@@ -99,6 +99,34 @@
   width: 100%;
 }
 
+/* Grupo de opções em que só uma fica ativa (período, filtro). */
+.segmentado {
+  display: flex;
+  width: fit-content;
+  padding: 2px;
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-md);
+  background-color: var(--cor-superficie);
+}
+
+.segmentado button {
+  padding: var(--sp-2) var(--sp-3);
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--cor-muted);
+  cursor: pointer;
+}
+
+.segmentado button[aria-pressed='true'] {
+  background-color: var(--cor-tinta);
+  color: #fff;
+}
+
 /* ---------- Campos de formulário ---------- */
 
 .campo {
@@ -189,6 +217,12 @@
   color: var(--cor-aviso);
   background-color: var(--cor-aviso-fundo);
   border-color: var(--cor-aviso);
+}
+
+.selo--erro {
+  color: var(--cor-erro);
+  background-color: var(--cor-erro-fundo);
+  border-color: var(--cor-erro);
 }
 
 .alerta--aviso {

@@ -134,7 +134,7 @@ onUnmounted(() => {
         <span v-if="atualizadoAs" class="texto-muted painel__hora">
           Atualizado às {{ atualizadoAs }}
         </span>
-        <div class="periodos" role="group" aria-label="Período">
+        <div class="segmentado" role="group" aria-label="Período">
           <button
             v-for="opcao in PERIODOS"
             :key="opcao"
@@ -318,32 +318,6 @@ h2 .texto-muted {
 
 .painel__hora {
   font-size: var(--fs-xs);
-}
-
-.periodos {
-  display: flex;
-  padding: 2px;
-  border: 1px solid var(--cor-borda-forte);
-  border-radius: var(--raio-md);
-  background-color: var(--cor-superficie);
-}
-
-.periodos button {
-  padding: var(--sp-2) var(--sp-3);
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  line-height: 1.2;
-  color: var(--cor-muted);
-  cursor: pointer;
-}
-
-.periodos button[aria-pressed='true'] {
-  background-color: var(--cor-tinta);
-  color: #fff;
 }
 
 .quadro {
