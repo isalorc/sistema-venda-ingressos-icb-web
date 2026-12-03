@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useToast } from 'primevue/usetoast'
+import BannerEvento from '@/components/BannerEvento.vue'
+import { useNotificacoes } from '@/stores/notificacoes'
 import { atualizarEvento } from '@/services/admin'
 import { consultarEvento } from '@/services/eventos'
 import { tratarErro } from '@/services/api'
@@ -12,7 +13,7 @@ const props = defineProps<{ eventoId: string }>()
 const eventoId = computed(() => Number(props.eventoId))
 
 const router = useRouter()
-const toast = useToast()
+const toast = useNotificacoes()
 
 const carregando = ref(true)
 const erroCarga = ref('')
@@ -144,6 +145,11 @@ onMounted(carregar)
             :disabled="enviando"
           />
           <span v-if="errosCampo.imagemUrl" class="campo__erro">{{ errosCampo.imagemUrl }}</span>
+          <BannerEvento :src="imagemUrl" />
+          <span class="campo__ajuda texto-muted"
+            >Prévia em 16:9. Use uma URL direta de imagem. Sem imagem ou em caso de falha, exibimos
+            uma ilustração local.</span
+          >
         </div>
 
         <div class="acoes">

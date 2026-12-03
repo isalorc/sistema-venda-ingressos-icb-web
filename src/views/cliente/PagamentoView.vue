@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useToast } from 'primevue/usetoast'
+import { useNotificacoes } from '@/stores/notificacoes'
 import { useCompraStore } from '@/stores/compra'
 import { formatarDinheiro } from '@/utils/formato'
 
 const router = useRouter()
-const toast = useToast()
+const toast = useNotificacoes()
 const compraStore = useCompraStore()
 
 const RESERVA_MS = 15 * 60 * 1000
@@ -65,16 +65,19 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <section v-if="contexto" class="pilha">
+  <section v-if="contexto" class="jornada pagamento pilha">
     <header class="pilha">
       <h1>Pagamento</h1>
       <div class="resumo">
         <strong>{{ contexto.nomeEvento }}</strong>
         <span>
           {{ contexto.nomeLote }} · {{ contexto.quantidade }}
-          {{ contexto.quantidade === 1 ? 'ingresso' : 'ingressos' }} —
-          {{ formatarDinheiro(contexto.compra.valorTotal) }}
+          {{ contexto.quantidade === 1 ? 'ingresso' : 'ingressos' }}
         </span>
+        <div class="pagamento__total">
+          <span>Total da compra</span
+          ><strong>{{ formatarDinheiro(contexto.compra.valorTotal) }}</strong>
+        </div>
       </div>
     </header>
 
@@ -88,20 +91,20 @@ onUnmounted(() => {
     </p>
 
     <template v-if="!expirado">
-      <div v-if="contexto.metodoPagamento === 'PIX'" class="pilha">
+      <div v-if="contexto.metodoPagamento === 'PIX'" class="pagamento__instrucoes pilha">
         <h2>PIX copia e cola</h2>
         <p class="texto-muted">
           Abra o app do seu banco, escolha pagar com PIX e cole o código abaixo.
         </p>
         <code class="pix">{{ contexto.compra.qrCodePix }}</code>
         <div>
-          <button type="button" class="btn btn--secundario" @click="copiarPix">
-            Copiar código
+          <button type="button" class="btn btn--primario" @click="copiarPix">
+            Copiar código PIX
           </button>
         </div>
       </div>
 
-      <div v-else class="pilha">
+      <div v-else class="pagamento__instrucoes pilha">
         <h2>Pagamento com cartão</h2>
         <p class="texto-muted">Você será levado para a página segura de pagamento.</p>
         <div>
@@ -122,8 +125,13 @@ onUnmounted(() => {
       </p>
 
       <div>
-        <button type="button" class="btn btn--primario" @click="concluir">
-          Concluí o pagamento — ver meu pedido
+        <button
+          type="button"
+          class="btn"
+          :class="contexto.metodoPagamento === 'PIX' ? 'btn--secundario' : 'btn--primario'"
+          @click="concluir"
+        >
+          Acompanhar pedido
         </button>
       </div>
     </template>
@@ -131,22 +139,43 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-h1 {
-  font-size: var(--fs-xl);
-}
-
-h2 {
-  font-size: var(--fs-lg);
-}
-
 .resumo {
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
-  padding: var(--sp-4);
-  background-color: var(--cor-superficie);
+}
+
+.pagamento {
+  max-width: 720px;
+}
+.pagamento__total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--cor-borda);
+}
+.pagamento__total strong {
+  color: var(--cor-destaque);
+  font-size: var(--fs-xl);
+  font-variant-numeric: tabular-nums;
+}
+.pagamento__instrucoes {
+  padding: var(--sp-5);
   border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-sm);
+  border-radius: var(--raio-lg);
+  background: var(--cor-superficie);
+}
+@media (max-width: 520px) {
+  .pagamento__instrucoes {
+    padding: var(--sp-4);
+  }
+  .pagamento .btn {
+    width: 100%;
+  }
 }
 
 .pix {

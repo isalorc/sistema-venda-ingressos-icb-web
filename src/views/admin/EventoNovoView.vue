@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import BannerEvento from '@/components/BannerEvento.vue'
 import { criarEvento } from '@/services/admin'
 import { tratarErro } from '@/services/api'
 import type { NovoEvento } from '@/types/api'
@@ -90,7 +91,9 @@ async function salvar() {
       </div>
 
       <div class="campo" :class="{ 'campo--erro': errosCampo.dataFim }">
-        <label for="dataFim">Data e hora de término <span class="texto-muted">(opcional)</span></label>
+        <label for="dataFim"
+          >Data e hora de término <span class="texto-muted">(opcional)</span></label
+        >
         <input
           id="dataFim"
           v-model="dataFim"
@@ -112,10 +115,17 @@ async function salvar() {
           :disabled="enviando"
         />
         <span v-if="errosCampo.imagemUrl" class="campo__erro">{{ errosCampo.imagemUrl }}</span>
+        <BannerEvento :src="imagemUrl" />
+        <span class="campo__ajuda texto-muted"
+          >Prévia em 16:9. Use uma URL direta de imagem. Sem imagem ou em caso de falha, exibimos
+          uma ilustração local.</span
+        >
       </div>
 
       <div class="acoes">
-        <RouterLink :to="{ name: 'admin-eventos' }" class="btn btn--secundario">Cancelar</RouterLink>
+        <RouterLink :to="{ name: 'admin-eventos' }" class="btn btn--secundario"
+          >Cancelar</RouterLink
+        >
         <button type="submit" class="btn btn--primario" :disabled="enviando">
           {{ enviando ? 'Salvando…' : 'Salvar evento' }}
         </button>

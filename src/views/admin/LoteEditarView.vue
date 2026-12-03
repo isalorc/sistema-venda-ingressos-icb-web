@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useToast } from 'primevue/usetoast'
+import { useNotificacoes } from '@/stores/notificacoes'
 import { atualizarLote } from '@/services/admin'
 import { consultarEvento } from '@/services/eventos'
 import { tratarErro } from '@/services/api'
@@ -13,7 +13,7 @@ const eventoId = computed(() => Number(props.eventoId))
 const loteId = computed(() => Number(props.loteId))
 
 const router = useRouter()
-const toast = useToast()
+const toast = useNotificacoes()
 
 const carregando = ref(true)
 const erroCarga = ref('')
