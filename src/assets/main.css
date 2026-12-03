@@ -73,6 +73,7 @@
 
 .btn--primario:not(:disabled):hover {
   background-color: var(--cor-tinta-suave);
+  color: #fff;
 }
 
 .btn--secundario {
