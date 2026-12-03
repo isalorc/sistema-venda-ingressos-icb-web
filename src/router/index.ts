@@ -68,7 +68,12 @@ const router = createRouter({
       component: () => import('@/layouts/AdminLayout.vue'),
       meta: { requiresAdmin: true },
       children: [
-        { path: '', redirect: '/admin/eventos' },
+        { path: '', redirect: '/admin/painel' },
+        {
+          path: 'painel',
+          name: 'admin-painel',
+          component: () => import('@/views/admin/PainelView.vue'),
+        },
         {
           path: 'eventos',
           name: 'admin-eventos',
@@ -138,7 +143,7 @@ router.beforeEach((to) => {
     return { name: 'admin-login', query: { redirect: to.fullPath } }
   }
   if (to.name === 'admin-login' && auth.estaAutenticado) {
-    return { name: 'admin-eventos' }
+    return { name: 'admin-painel' }
   }
   return true
 })

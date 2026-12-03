@@ -228,6 +228,64 @@ export interface Inscrito {
   nomeParticipante: string | null // quem vai ao evento; null em vendas antigas
 }
 
+/* ---------- Admin: painel ---------- */
+
+/** `arrecadado` e `ingressosVendidos` contam só pedidos pagos. */
+export interface ResumoPainel {
+  arrecadado: number
+  ingressosVendidos: number
+  pedidosPagos: number
+  pedidosPendentes: number
+  pedidosExpirados: number
+  pedidosCancelados: number
+}
+
+export interface VendasDoDia {
+  data: string // só o dia: "2026-11-28"
+  arrecadado: number
+  ingressos: number
+}
+
+export interface OcupacaoEvento {
+  id: number
+  nome: string
+  dataHora: string
+  statusVendas: StatusVendas
+  capacidade: number
+  vendidos: number
+  reservados: number
+}
+
+export interface PedidoRecente {
+  id: number
+  dataPedido: string
+  nomeCliente: string | null
+  nomeEvento: string | null
+  quantidadeIngressos: number
+  valorTotal: number
+  status: StatusPedido
+}
+
+/** `GET /api/admin/painel?dias=30`. `eventos` é a situação de agora, sem filtro de período. */
+export interface Painel {
+  dias: number
+  atual: ResumoPainel
+  anterior: ResumoPainel
+  vendasPorDia: VendasDoDia[]
+  eventos: OcupacaoEvento[]
+  pedidosRecentes: PedidoRecente[]
+}
+
+/** `GET /api/admin/sistema`. Tráfego acumulado desde que a API subiu. */
+export interface Sistema {
+  status: string // "UP" quando saudável
+  bancoDeDados: string | null // null = persistência em memória
+  noArHaSegundos: number
+  requisicoes: number
+  errosServidor: number
+  tempoMedioMs: number
+}
+
 /* ---------- Erro padrão (envelope ErroResponse) ---------- */
 
 export interface CampoInvalido {

@@ -41,38 +41,40 @@ onMounted(carregar)
     <p v-else-if="erro" class="alerta alerta--erro">{{ erro }}</p>
     <p v-else-if="eventos.length === 0" class="texto-muted">Nenhum evento cadastrado.</p>
 
-    <table v-else class="tabela">
-      <thead>
-        <tr>
-          <th>Evento</th>
-          <th>Data</th>
-          <th>Vendas</th>
-          <th>Lotes</th>
-          <th>Ingressos</th>
-          <th><span class="visualmente-oculto">Ações</span></th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="evento in eventos" :key="evento.id">
-          <td>
-            {{ evento.nome }}
-            <span v-if="evento.cancelado" class="etiqueta">cancelado</span>
-            <span v-else-if="evento.jaOcorreu" class="etiqueta">já ocorreu</span>
-          </td>
-          <td>{{ formatarPeriodo(evento.dataHora, evento.dataFim) }}</td>
-          <td>{{ ROTULO_STATUS_VENDAS[evento.statusVendas] }}</td>
-          <td>{{ evento.quantidadeLotes }}</td>
-          <td>{{ evento.ingressosDisponiveis }} / {{ evento.ingressosTotais }}</td>
-          <td class="acoes-linha">
-            <RouterLink
-              :to="{ name: 'admin-evento-detalhe', params: { eventoId: String(evento.id) } }"
-            >
-              Abrir
-            </RouterLink>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div v-else class="tabela-rolagem">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th>Evento</th>
+            <th>Data</th>
+            <th>Vendas</th>
+            <th>Lotes</th>
+            <th>Ingressos</th>
+            <th><span class="visualmente-oculto">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="evento in eventos" :key="evento.id">
+            <td>
+              {{ evento.nome }}
+              <span v-if="evento.cancelado" class="etiqueta">cancelado</span>
+              <span v-else-if="evento.jaOcorreu" class="etiqueta">já ocorreu</span>
+            </td>
+            <td>{{ formatarPeriodo(evento.dataHora, evento.dataFim) }}</td>
+            <td>{{ ROTULO_STATUS_VENDAS[evento.statusVendas] }}</td>
+            <td>{{ evento.quantidadeLotes }}</td>
+            <td>{{ evento.ingressosDisponiveis }} / {{ evento.ingressosTotais }}</td>
+            <td class="acoes-linha">
+              <RouterLink
+                :to="{ name: 'admin-evento-detalhe', params: { eventoId: String(evento.id) } }"
+              >
+                Abrir
+              </RouterLink>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 </template>
 
@@ -109,7 +111,7 @@ onMounted(carregar)
   color: var(--cor-muted);
 }
 
-.acoes-linha {
+.tabela .acoes-linha {
   text-align: right;
   white-space: nowrap;
 }

@@ -126,24 +126,26 @@ onMounted(carregarEvento)
         <span class="texto-muted">{{ formatarDataHora(evento.dataHora) }}</span>
       </div>
 
-      <table v-if="evento.lotes.length" class="tabela">
-        <thead>
-          <tr>
-            <th>Lote</th>
-            <th>Preço</th>
-            <th>Disponível</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="lote in evento.lotes" :key="lote.id">
-            <td>{{ lote.nome }}</td>
-            <td>{{ formatarDinheiro(lote.preco) }}</td>
-            <td>{{ lote.quantidadeDisponivel }}</td>
-            <td>{{ rotuloStatusLote(lote) }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div v-if="evento.lotes.length" class="tabela-rolagem">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>Lote</th>
+              <th>Preço</th>
+              <th>Disponível</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="lote in evento.lotes" :key="lote.id">
+              <td>{{ lote.nome }}</td>
+              <td>{{ formatarDinheiro(lote.preco) }}</td>
+              <td>{{ lote.quantidadeDisponivel }}</td>
+              <td>{{ rotuloStatusLote(lote) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       <p v-else class="texto-muted">Nenhum lote ainda.</p>
 
       <h2 class="titulo-form">Novo lote</h2>
@@ -249,7 +251,8 @@ onMounted(carregarEvento)
   gap: var(--sp-1);
 }
 
-.titulo-form {
+.pilha > .titulo-form {
+  margin-top: var(--sp-6);
   font-size: var(--fs-lg);
 }
 

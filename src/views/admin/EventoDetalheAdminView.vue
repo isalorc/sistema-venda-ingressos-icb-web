@@ -203,79 +203,81 @@ onMounted(carregar)
         </div>
       </div>
 
-      <div class="pilha">
+      <div class="lotes pilha">
         <div class="cabecalho-secao">
           <h2>Lotes</h2>
           <span class="texto-muted">{{ formatarDisponibilidade(ingressosDisponiveis) }}</span>
         </div>
 
-        <table v-if="evento.lotes.length" class="tabela">
-          <thead>
-            <tr>
-              <th>Lote</th>
-              <th>Preço</th>
-              <th>Disponível</th>
-              <th>Status</th>
-              <th><span class="visualmente-oculto">Ações</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            <template v-for="lote in evento.lotes" :key="lote.id">
-              <tr :class="{ 'linha--finalizada': loteFinalizado(lote) }">
-                <td>{{ lote.nome }}</td>
-                <td>{{ formatarDinheiro(lote.preco) }}</td>
-                <td>{{ lote.quantidadeDisponivel }}</td>
-                <td>{{ rotuloStatusLote(lote) }}</td>
-                <td class="acoes-linha">
-                  <RouterLink
-                    v-if="!evento.cancelado"
-                    :to="{
-                      name: 'admin-lote-editar',
-                      params: { eventoId: String(evento.id), loteId: String(lote.id) },
-                    }"
-                  >
-                    Editar
-                  </RouterLink>
-                  <button
-                    type="button"
-                    class="link-perigo"
-                    @click="confirmando = { tipo: 'excluir-lote', loteId: lote.id }"
-                  >
-                    Excluir
-                  </button>
-                </td>
+        <div v-if="evento.lotes.length" class="tabela-rolagem">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th>Lote</th>
+                <th>Preço</th>
+                <th>Disponível</th>
+                <th>Status</th>
+                <th><span class="visualmente-oculto">Ações</span></th>
               </tr>
-              <tr v-if="ehExcluirLote(lote.id)">
-                <td colspan="5">
-                  <div class="confirmacao alerta alerta--erro">
-                    <span>
-                      Excluir "{{ lote.nome }}" e seus ingressos? Só é possível se nenhum ingresso
-                      do lote foi vendido ou reservado.
-                    </span>
-                    <div class="confirmacao__acoes">
-                      <button
-                        type="button"
-                        class="btn btn--secundario"
-                        :disabled="processando"
-                        @click="confirmando = null"
-                      >
-                        Voltar
-                      </button>
-                      <button
-                        type="button"
-                        class="btn btn--perigo"
-                        :disabled="processando"
-                        @click="confirmar"
-                      >
-                        {{ processando ? 'Excluindo…' : 'Confirmar exclusão' }}
-                      </button>
+            </thead>
+            <tbody>
+              <template v-for="lote in evento.lotes" :key="lote.id">
+                <tr :class="{ 'linha--finalizada': loteFinalizado(lote) }">
+                  <td>{{ lote.nome }}</td>
+                  <td>{{ formatarDinheiro(lote.preco) }}</td>
+                  <td>{{ lote.quantidadeDisponivel }}</td>
+                  <td>{{ rotuloStatusLote(lote) }}</td>
+                  <td class="acoes-linha">
+                    <RouterLink
+                      v-if="!evento.cancelado"
+                      :to="{
+                        name: 'admin-lote-editar',
+                        params: { eventoId: String(evento.id), loteId: String(lote.id) },
+                      }"
+                    >
+                      Editar
+                    </RouterLink>
+                    <button
+                      type="button"
+                      class="link-perigo"
+                      @click="confirmando = { tipo: 'excluir-lote', loteId: lote.id }"
+                    >
+                      Excluir
+                    </button>
+                  </td>
+                </tr>
+                <tr v-if="ehExcluirLote(lote.id)">
+                  <td colspan="5">
+                    <div class="confirmacao alerta alerta--erro">
+                      <span>
+                        Excluir "{{ lote.nome }}" e seus ingressos? Só é possível se nenhum ingresso
+                        do lote foi vendido ou reservado.
+                      </span>
+                      <div class="confirmacao__acoes">
+                        <button
+                          type="button"
+                          class="btn btn--secundario"
+                          :disabled="processando"
+                          @click="confirmando = null"
+                        >
+                          Voltar
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn--perigo"
+                          :disabled="processando"
+                          @click="confirmar"
+                        >
+                          {{ processando ? 'Excluindo…' : 'Confirmar exclusão' }}
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </td>
-              </tr>
-            </template>
-          </tbody>
-        </table>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
         <p v-else class="texto-muted">
           Nenhum lote cadastrado. Sem lote o evento não vende ingressos.
         </p>
@@ -297,6 +299,10 @@ h1 {
 
 h2 {
   font-size: var(--fs-lg);
+}
+
+.pilha > .lotes {
+  margin-top: var(--sp-6);
 }
 
 .voltar {
@@ -376,13 +382,17 @@ h2 {
   color: var(--cor-fraca);
 }
 
-.acoes-linha {
-  display: flex;
-  gap: var(--sp-3);
+.tabela .acoes-linha {
+  text-align: right;
   white-space: nowrap;
 }
 
+.acoes-linha > * + * {
+  margin-left: var(--sp-3);
+}
+
 .acoes-linha a {
+  display: inline-block;
   color: var(--cor-tinta);
 }
 

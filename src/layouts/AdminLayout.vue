@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useClienteStore } from '@/stores/cliente'
 import logoIcb from '@/assets/logo-icb.png'
 
 const router = useRouter()
 const auth = useAuthStore()
+const cliente = useClienteStore()
 
 function sair() {
   auth.sair()
-  router.push({ name: 'admin-login' })
+  // Com cliente logado, a tela de login redirecionaria para "Meus pedidos".
+  cliente.sair()
+  router.push({ name: 'entrar' })
 }
 </script>
 
@@ -21,6 +25,7 @@ function sair() {
       </div>
 
       <nav class="admin__nav">
+        <RouterLink :to="{ name: 'admin-painel' }">Painel</RouterLink>
         <RouterLink :to="{ name: 'admin-eventos' }">Eventos</RouterLink>
       </nav>
 
@@ -34,12 +39,17 @@ function sair() {
 </template>
 
 <style scoped>
+.admin {
+  /* Cabeçalho e conteúdo compartilham a mesma largura. */
+  --largura-admin: 1320px;
+}
+
 .admin__cabecalho {
   display: flex;
   align-items: center;
   gap: var(--sp-5);
-  height: var(--altura-cabecalho);
-  padding-inline: var(--sp-4);
+  min-height: var(--altura-cabecalho);
+  padding-inline: max(var(--sp-4), calc((100% - var(--largura-admin)) / 2));
   background-color: var(--cor-superficie);
   border-bottom: 1px solid var(--cor-borda);
 }
@@ -49,9 +59,11 @@ function sair() {
   align-items: center;
   gap: var(--sp-2);
   font-weight: 600;
+  line-height: 1.25;
 }
 
 .admin__marca img {
+  flex-shrink: 0;
   border-radius: var(--raio-sm);
 }
 
@@ -76,6 +88,42 @@ function sair() {
 }
 
 .admin__conteudo {
+  max-width: calc(var(--largura-admin) + 2 * var(--sp-4));
   padding-block: var(--sp-6);
+}
+
+/* Campos em largura confortável de leitura, sem esticar em telas grandes. */
+.admin__conteudo :deep(form) {
+  max-width: 720px;
+}
+
+.admin__conteudo :deep(form .banner-evento) {
+  width: 100%;
+  max-width: 400px;
+  border-radius: var(--raio-md);
+}
+
+/* Em telas estreitas a tabela rola dentro da própria área, não a página. */
+.admin__conteudo :deep(.tabela-rolagem) {
+  position: relative; /* contém o rótulo oculto da coluna de ações */
+  overflow-x: auto;
+}
+
+@media (max-width: 760px) {
+  .admin__cabecalho {
+    gap: var(--sp-3);
+  }
+
+  .admin__conteudo :deep(.tabela th),
+  .admin__conteudo :deep(.tabela td:not([colspan])) {
+    white-space: nowrap;
+  }
+}
+
+/* No celular o logo basta: o espaço fica para o menu. */
+@media (max-width: 480px) {
+  .admin__marca span {
+    display: none;
+  }
 }
 </style>

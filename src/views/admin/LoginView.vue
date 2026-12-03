@@ -20,7 +20,7 @@ async function entrar() {
   try {
     await auth.entrar({ email: email.value.trim(), senha: senha.value })
     const redirect = route.query.redirect
-    router.push(typeof redirect === 'string' ? redirect : { name: 'admin-eventos' })
+    router.push(typeof redirect === 'string' ? redirect : { name: 'admin-painel' })
   } catch (e) {
     const { status, mensagem } = tratarErro(e)
     erro.value = status === 401 ? 'E-mail ou senha inválidos.' : mensagem

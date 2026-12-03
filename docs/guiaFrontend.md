@@ -245,7 +245,8 @@ o botão "Entrar". `GET /api/clientes/me` carrega o perfil.
 | Rota | Tela | Endpoint | Notas |
 |---|---|---|---|
 | `/admin/login` | **Login** | `POST /api/admin/login` | `401` → "e-mail ou senha inválidos". Dev: `admin@icb.local` / `admin123`. |
-| `/admin` | **Eventos** | `GET /api/admin/eventos` | Todos os eventos, inclusive passados e cancelados. |
+| `/admin/painel` | **Painel** (entrada do admin) | `GET /api/admin/painel` + `GET /api/admin/sistema` | Vendas por período, ocupação, últimos pedidos e saúde do sistema. Atualiza a cada minuto. |
+| `/admin/eventos` | **Eventos** | `GET /api/admin/eventos` | Todos os eventos, inclusive passados e cancelados. |
 | `/admin/eventos/novo` | **Cadastrar evento** | `POST /api/admin/eventos` | `dataHora` no futuro, sem `Z`/offset; `dataFim` e `imagemUrl` opcionais. |
 | `/admin/eventos/:eventoId` | **Detalhe do evento** | `GET /api/eventos/{id}` + ações | Cancelar (`POST .../cancelamento`), excluir (`DELETE`), lotes com status. |
 | `/admin/eventos/:eventoId/editar` | **Editar evento** | `PUT /api/admin/eventos/{id}` | |

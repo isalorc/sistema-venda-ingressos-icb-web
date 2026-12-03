@@ -12,12 +12,26 @@ import type {
   LoginAdmin,
   NovoEvento,
   NovoLote,
+  Painel,
   RecursoCriado,
+  Sistema,
   TokenAdmin,
 } from '@/types/api'
 
 export async function login(credenciais: LoginAdmin): Promise<TokenAdmin> {
   const { data } = await api.post<TokenAdmin>('/api/admin/login', credenciais)
+  return data
+}
+
+/** Vendas dos últimos `dias` dias e ocupação atual dos eventos. */
+export async function consultarPainel(dias: number): Promise<Painel> {
+  const { data } = await api.get<Painel>('/api/admin/painel', { params: { dias } })
+  return data
+}
+
+/** Saúde da API e do banco. */
+export async function consultarSistema(): Promise<Sistema> {
+  const { data } = await api.get<Sistema>('/api/admin/sistema')
   return data
 }
 
