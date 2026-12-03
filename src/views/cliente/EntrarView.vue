@@ -222,6 +222,11 @@ async function enviar() {
             <template v-else>{{ aba === 'entrar' ? 'Entrar' : 'Criar conta' }}</template>
           </button>
         </form>
+
+        <p v-if="aba === 'entrar'" class="texto-muted equipe">
+          É da equipe da igreja?
+          <RouterLink :to="{ name: 'admin-login' }">Acesso administrativo</RouterLink>
+        </p>
       </div>
     </div>
   </section>
@@ -288,6 +293,16 @@ h1 {
 .dica,
 .lgpd {
   font-size: var(--fs-xs);
+}
+
+.equipe {
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.equipe a {
+  font-weight: 600;
+  color: var(--cor-destaque);
 }
 
 .link-botao {
