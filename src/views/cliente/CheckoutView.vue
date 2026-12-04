@@ -278,6 +278,8 @@ onMounted(carregar)
 <style scoped>
 .checkout {
   --largura-pagina: 1120px;
+  /* .jornada usa 100%: sem isto, o conteúdo encosta na borda em telas estreitas. */
+  width: calc(100% - 2 * var(--sp-4));
   max-width: var(--largura-pagina);
 }
 .checkout-conteudo {
